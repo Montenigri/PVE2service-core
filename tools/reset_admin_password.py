@@ -22,9 +22,10 @@ from pathlib import Path
 # tools/ -> repo root, which contains the PVE2Services/ import package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import bcrypt
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
+
+from PVE2Services.libs.password_hashing import hash_password
 
 MIN_PASSWORD_LEN = 8
 
@@ -98,7 +99,7 @@ def cmd_set(args) -> int:
     current_user, _ = _get_credentials(db)
     username = args.username or current_user or "admin"
     password = _read_new_password(args)
-    password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    password_hash = hash_password(password)
     print(f"Database: {_display_url(db)}")
     db.set_setting("admin_user", username)
     db.set_setting("admin_password_hash", password_hash)
