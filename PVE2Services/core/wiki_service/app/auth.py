@@ -164,6 +164,18 @@ def _load_or_create_secret() -> str:
 _SECRET = _load_or_create_secret()
 
 
+_PASSWORD_MAX_BYTES = 72  # bcrypt hashes at most 72 bytes; >=5 raises instead of truncating
+
+
+def _password_error(password: str) -> Optional[str]:
+    """Validation shared by every endpoint that sets a password; None means acceptable."""
+    if len(password) < 8:
+        return "Password must be at least 8 characters"
+    if len(password.encode()) > _PASSWORD_MAX_BYTES:
+        return f"Password must be at most {_PASSWORD_MAX_BYTES} bytes (UTF-8)"
+    return None
+
+
 def _hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
@@ -232,7 +244,9 @@ def _verify_csrf(request: Request) -> bool:
 def _migrate_legacy_hash(db, password: str, stored_hash: str) -> str:
     """Upgrade a legacy SHA-256 hash to bcrypt on successful login."""
     if stored_hash and not stored_hash.startswith("$2b$"):
-        if hashlib.sha256(password.encode()).hexdigest() == stored_hash:
+        # bcrypt >=5 raises above 72 bytes; keep the legacy hash so login still works.
+        if (hashlib.sha256(password.encode()).hexdigest() == stored_hash
+                and len(password.encode()) <= _PASSWORD_MAX_BYTES):
             new_hash = _hash_password(password)
             db.set_setting("admin_password_hash", new_hash)
             logger.info("Migrated legacy password hash to bcrypt")
@@ -376,8 +390,9 @@ def load_auth(app: FastAPI):
         body = await request.json()
         username = body.get("username", "admin")
         new_pass = body.get("new_password", "")
-        if len(new_pass) < 8:
-            return JSONResponse(status_code=400, content={"detail": "Password must be at least 8 characters"})
+        err = _password_error(new_pass)
+        if err:
+            return JSONResponse(status_code=400, content={"detail": err})
         db.set_setting("admin_user", username)
         db.set_setting("admin_password_hash", _hash_password(new_pass))
         if _audit:
@@ -404,8 +419,9 @@ def load_auth(app: FastAPI):
         # If no password is set (first boot), allow setting it without current_password
         if not is_set:
             new_pass = body.get("new_password")
-            if not new_pass or len(new_pass) < 8:
-                return JSONResponse(status_code=400, content={"detail": "Password must be at least 8 characters"})
+            err = _password_error(new_pass or "")
+            if err:
+                return JSONResponse(status_code=400, content={"detail": err})
             db.set_setting("admin_password_hash", _hash_password(new_pass))
             username = body.get("username") or "admin"
             db.set_setting("admin_user", username)
@@ -435,15 +451,16 @@ def load_auth(app: FastAPI):
         if new_user:
             db.set_setting("admin_user", new_user)
         if new_pass:
-            if len(new_pass) < 8:
+            err = _password_error(new_pass)
+            if err:
                 _creds_limiter.record(request)
                 if _audit:
                     try:
                         _audit.log("auth", "WARNING", "Credential change failed",
-                                   detail="New password too short")
+                                   detail="New password rejected")
                     except Exception:
                         pass
-                return JSONResponse(status_code=400, content={"detail": "Password must be at least 8 characters"})
+                return JSONResponse(status_code=400, content={"detail": err})
             db.set_setting("admin_password_hash", _hash_password(new_pass))
 
         _creds_limiter.reset(request)

@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 
 from PVE2Services.core.wiki_service.app.auth import (
     _hash_password,
+    _password_error,
     _verify_password,
     create_token,
     verify_token,
@@ -25,6 +26,15 @@ def test_password_hash_is_different_each_time():
     assert h1 != h2
     assert _verify_password(password, h1) is True
     assert _verify_password(password, h2) is True
+
+
+def test_password_length_limits():
+    """Reject what bcrypt >=5 refuses to hash (>72 bytes) with 400, not a 500."""
+    assert _password_error("pve2admin") is None
+    assert _password_error("x" * 72) is None
+    assert "at least 8" in _password_error("short")
+    assert "72" in _password_error("x" * 73)
+    assert "72" in _password_error("é" * 37)  # 74 UTF-8 bytes
 
 
 # -- token lifecycle tests --
