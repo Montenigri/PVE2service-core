@@ -27,6 +27,22 @@ def test_password_hash_is_different_each_time():
     assert _verify_password(password, h2) is True
 
 
+def test_long_password_roundtrip():
+    password = "x" * 100
+    hashed = _hash_password(password)
+    assert _verify_password(password, hashed) is True
+    assert _verify_password("x" * 72, hashed) is False
+    assert _verify_password("y" * 100, hashed) is False
+
+
+def test_legacy_truncated_long_password_still_verifies():
+    import bcrypt
+
+    password = "x" * 100
+    legacy = bcrypt.hashpw(password.encode()[:72], bcrypt.gensalt()).decode()
+    assert _verify_password(password, legacy) is True
+
+
 # -- token lifecycle tests --
 
 def test_token_lifecycle():
