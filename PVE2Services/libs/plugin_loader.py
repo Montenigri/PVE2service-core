@@ -43,7 +43,7 @@ logger = logging.getLogger("pve2.plugin_loader")
 BUNDLED_LIST_FILENAME = "bundled_plugins.txt"
 
 # Set by the FastAPI app definition in core/wiki_service/app/main.py
-CORE_VERSION = "0.1.0"
+CORE_VERSION = "0.1.1"
 
 # Plugins found here ship in the same release artifact as the core and are
 # imported as ``PVE2Services.plugins.<Dir>``. A different plugins dir

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-09
+
 ### Fixed
 
 - Admin passwords longer than bcrypt's 72-byte limit are pre-hashed with
@@ -38,5 +40,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI/CD with GitHub Actions
 - Comprehensive technical documentation
 
-[Unreleased]: https://github.com/Montenigri/pve2service-core/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Montenigri/pve2service-core/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/Montenigri/pve2service-core/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Montenigri/pve2service-core/releases/tag/v0.1.0

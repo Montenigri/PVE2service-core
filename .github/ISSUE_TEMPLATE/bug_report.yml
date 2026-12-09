@@ -13,7 +13,7 @@ body:
     attributes:
       label: PVE2 version
       description: Core version / Docker image tag / commit SHA.
-      placeholder: "0.1.0 or ghcr.io/...:v0.1.0 or abc1234"
+      placeholder: "0.1.1 or ghcr.io/...:v0.1.1 or abc1234"
     validations:
       required: true
   - type: dropdown

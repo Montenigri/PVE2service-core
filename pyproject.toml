@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pve2"
-version = "0.1.0"
+version = "0.1.1"
 description = "Proxmox Unified Management Platform — Connect your cluster to DNS, notifications, power scheduling, proxy, and wiki"
 readme = "README.md"
 license = "MIT"

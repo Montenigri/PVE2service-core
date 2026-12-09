@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/PVE2-v0.1.0-667eea?style=for-the-badge&logo=proxmox&logoColor=white" alt="PVE2 v0.1.0"/>
+  <img src="https://img.shields.io/badge/PVE2-v0.1.1-667eea?style=for-the-badge&logo=proxmox&logoColor=white" alt="PVE2 v0.1.1"/>
   <img src="https://img.shields.io/badge/Python-3.11+-764ba2?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+"/>
   <img src="https://img.shields.io/badge/FastAPI-0.100+-059669?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI"/>
   <img src="https://img.shields.io/badge/license-MIT-333?style=for-the-badge" alt="License MIT"/>
@@ -225,5 +225,5 @@ MIT — use, modify, share. See [LICENSE](LICENSE) for details.
 ---
 
 <p align="center">
-  <sub>Made with Python and FastAPI | PVE2 Services v0.1.0</sub>
+  <sub>Made with Python and FastAPI | PVE2 Services v0.1.1</sub>
 </p>
