@@ -243,10 +243,10 @@ def _verify_csrf(request: Request) -> bool:
 
 def _migrate_legacy_hash(db, password: str, stored_hash: str) -> str:
     """Upgrade a legacy SHA-256 hash to bcrypt on successful login."""
-    if stored_hash and not stored_hash.startswith("$2b$"):
-        # bcrypt >=5 raises above 72 bytes; keep the legacy hash so login still works.
-        if (hashlib.sha256(password.encode()).hexdigest() == stored_hash
-                and len(password.encode()) <= _PASSWORD_MAX_BYTES):
+    # bcrypt >=5 raises above 72 bytes; keep the legacy hash so login still works.
+    if (stored_hash and not stored_hash.startswith("$2b$")
+            and len(password.encode()) <= _PASSWORD_MAX_BYTES):
+        if hashlib.sha256(password.encode()).hexdigest() == stored_hash:
             new_hash = _hash_password(password)
             db.set_setting("admin_password_hash", new_hash)
             logger.info("Migrated legacy password hash to bcrypt")
