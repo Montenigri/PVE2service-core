@@ -17,10 +17,10 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import text
 
-from .templates_renderer import read_text
-
 from PVE2Services.libs.password_hashing import hash_password as _hash_password
 from PVE2Services.libs.password_hashing import verify_password as _verify_password
+
+from .templates_renderer import read_text
 
 logger = logging.getLogger("pve2.auth")
 
