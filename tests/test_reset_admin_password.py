@@ -58,6 +58,16 @@ class ResetAdminPasswordToolTest(unittest.TestCase):
         r = c.post("/admin/login", json={"username": "admin", "password": "supersecret1"})
         self.assertEqual(r.status_code, 200, r.text)
 
+    def test_set_long_password_then_login_works_end_to_end(self):
+        password = "p" * 100
+        rc = tool.main(["set", "--password", password])
+        self.assertEqual(rc, 0)
+        from PVE2Services.core.wiki_service.app.main import app
+
+        c = TestClient(app)
+        r = c.post("/admin/login", json={"username": "admin", "password": password})
+        self.assertEqual(r.status_code, 200, r.text)
+
     def test_reset_clears_credentials_and_reenables_setup(self):
         tool.main(["set", "--username", "olduser", "--password", "supersecret1"])
         rc = tool.main(["reset", "--yes"])

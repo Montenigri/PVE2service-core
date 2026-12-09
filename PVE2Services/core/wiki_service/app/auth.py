@@ -17,6 +17,9 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import text
 
+from PVE2Services.libs.password_hashing import hash_password as _hash_password
+from PVE2Services.libs.password_hashing import verify_password as _verify_password
+
 from .templates_renderer import read_text
 
 logger = logging.getLogger("pve2.auth")
@@ -162,17 +165,6 @@ def _load_or_create_secret() -> str:
 
 
 _SECRET = _load_or_create_secret()
-
-
-def _hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
-
-
-def _verify_password(password: str, hashed: str) -> bool:
-    try:
-        return bcrypt.checkpw(password.encode(), hashed.encode())
-    except (ValueError, AttributeError):
-        return False
 
 
 def _get_credentials(db=None):

@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Admin passwords longer than bcrypt's 72-byte limit are pre-hashed with
+  SHA-256 before bcrypt, so the full password counts and bcrypt 5 no longer
+  rejects them. Hashes created by the old truncating behaviour still verify.
 - Test isolation: the `PVE2_DB_PATH` resolution test now clears `PVE2_DB_MODE`
   (the CI Postgres leg sets it and it takes precedence over `PVE2_DB_PATH`).
 
